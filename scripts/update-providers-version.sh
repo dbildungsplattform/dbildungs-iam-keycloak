@@ -22,7 +22,7 @@ SHA256="${2:-}"
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Version '$VERSION' is not a SemVer version (X.Y.Z)."
 
 if [[ -z "$SHA256" ]]; then
-    SHA256=$(curl -fsSL "$RELEASES_URL/v$VERSION/keycloak-providers-$VERSION.jar.sha256" | cut -d' ' -f1) \
+    SHA256=$(curl -fsSL --proto '=https' --proto-redir '=https' "$RELEASES_URL/v$VERSION/keycloak-providers-$VERSION.jar.sha256" | cut -d' ' -f1) \
         || die "Could not download the checksum of provider release v$VERSION."
 fi
 [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || die "Checksum '$SHA256' is not a SHA256 hex digest."

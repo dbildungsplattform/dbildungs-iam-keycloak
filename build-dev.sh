@@ -8,7 +8,7 @@
 set -euo pipefail
 
 BUILD_ARGS=()
-if [ $# -ge 1 ]; then
+if [[ $# -ge 1 ]]; then
     PROVIDERS_DIR=$(mktemp -d)
     trap 'rm -rf "$PROVIDERS_DIR"' EXIT
     cp "$1" "$PROVIDERS_DIR/keycloak-providers.jar"
