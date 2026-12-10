@@ -11,7 +11,7 @@ ADD --checksum=sha256:${PROVIDERS_SHA256} \
     /keycloak-providers.jar
 
 # Keycloak base image with dbildungs-iam-keycloak extensions
-FROM quay.io/keycloak/keycloak:26.7.2-1 AS base
+FROM quay.io/keycloak/keycloak:26.8.2-3 AS base
 
 # Copy dbildungs-iam-keycloak specific extensions (providers, themes, etc.)
 COPY src/providers/ /opt/keycloak/providers/
