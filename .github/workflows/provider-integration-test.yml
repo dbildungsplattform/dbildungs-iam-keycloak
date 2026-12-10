@@ -1,0 +1,42 @@
+# Builds the development image (with the provider release pinned in the Dockerfile) and runs the
+# SPSH provider integration test from the matching dbildungs-iam-keycloak-providers tag against it.
+name: "Provider Integration Test"
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration_test:
+    name: "Provider integration test"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Read pinned provider version
+        id: providers
+        run: |
+          VERSION=$(sed -n 's/^ARG PROVIDERS_VERSION=//p' Dockerfile)
+          [ -n "$VERSION" ] || { echo "::error::ARG PROVIDERS_VERSION not found in Dockerfile"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout dbildungs-iam-keycloak-providers v${{ steps.providers.outputs.version }}
+        uses: actions/checkout@v5
+        with:
+          repository: dbildungsplattform/dbildungs-iam-keycloak-providers
+          ref: v${{ steps.providers.outputs.version }}
+          path: dbildungs-iam-keycloak-providers
+
+      - name: Build development image
+        run: docker build --target development -t dbildungs-iam-keycloak-itest:local .
+
+      - name: Run integration test
+        env:
+          KEYCLOAK_IMAGE: dbildungs-iam-keycloak-itest:local
+          REALM_FILE: charts/dbildungs-iam-keycloak/dev-realm-spsh.json
+        run: ./dbildungs-iam-keycloak-providers/scripts/integration-test.sh

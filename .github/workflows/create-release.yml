@@ -10,8 +10,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  provider_integration_test:
+    name: "Provider integration test"
+    uses: ./.github/workflows/provider-integration-test.yml
+    permissions:
+      contents: read
+
   release_image:
     name: "Publish image and scan with trivy"
+    needs: provider_integration_test
     permissions:
       packages: write
       security-events: write
@@ -33,7 +40,9 @@ jobs:
       contents: read
 
   release_helm:
-    needs: scan_helm
+    needs:
+      - scan_helm
+      - provider_integration_test
     uses: dBildungsplattform/dbp-github-workflows/.github/workflows/chart-release.yaml@8
     secrets:
       HELM_CHARTS_REGISTRY_PUBLISHER: ${{ secrets.HELM_CHARTS_REGISTRY_PUBLISHER }}

@@ -11,11 +11,19 @@ After a merge to main a GitHub Workflow builds, uploads (to GHCR) and scans the 
 
 The latest image on GHCR is scanned with trivy every night.
 
+## SPSH providers
+
+The SPSH OIDC and SAML mappers are released in [dbildungs-iam-keycloak-providers](https://github.com/dbildungsplattform/dbildungs-iam-keycloak-providers). The [Dockerfile](./Dockerfile) downloads the release pinned by `ARG PROVIDERS_VERSION` and verifies it against `ARG PROVIDERS_SHA256`; provider JARs are not committed here.
+
+- A provider release opens a pull request here that updates both values. To pin a release by hand, run `./scripts/update-providers-version.sh <version>`.
+- Before an image is published, the [provider integration test](./.github/workflows/provider-integration-test.yml) builds the development image and runs `scripts/integration-test.sh` from the matching provider tag against it, using a stubbed SPSH backend.
+- To test a locally built provider JAR, run `./build-dev.sh <path/to/keycloak-providers.jar>`.
+
 ## Keycloak version updates
 
 When changing the Keycloak version in the [Dockerfile](./Dockerfile), also update `keycloak.version` in the [dbildungs-iam-keycloak-providers pom.xml](https://github.com/dbildungsplattform/dbildungs-iam-keycloak-providers/blob/main/pom.xml) to match the Keycloak product version. Image revision suffixes are not part of the Maven dependency version.
 
-Rebuild and test the providers against the updated version, then replace the provider JAR in `src/providers/` before building the Keycloak image.
+The provider integration test in this repository checks the currently pinned provider release against the new Keycloak version. The providers CI fails until `keycloak.version` matches this Dockerfile; release a new provider version afterwards so the provider is built against the new Keycloak version.
 
 ## Manual build for local development image
 
@@ -115,8 +123,9 @@ To make use of BCrypt hashed passwords, the [`keycloak-bcrypt`](https://github.c
 
 - `./src`: Folder containing Keycloak customization (e.g. plug-ins, themes)
 - `./Dockerfile`: The multi-staged Dockerfile for develop or production build.
-- `./build-dev.sh`: Builds the Keycloak image for local development.
+- `./build-dev.sh`: Builds the Keycloak image for local development, optionally with a local provider JAR.
 - `./create-dev.sh`: Creates the Keycloak container for local development.
+- `./scripts/update-providers-version.sh`: Pins a dbildungs-iam-keycloak-providers release in the Dockerfile.
 
 
 

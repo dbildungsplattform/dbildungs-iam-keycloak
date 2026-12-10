@@ -1,8 +1,21 @@
+# syntax=docker/dockerfile:1
+
+# Released SPSH provider JAR from dbildungs-iam-keycloak-providers.
+# Updated automatically by the providers release workflow via scripts/update-providers-version.sh.
+# The providers CI replaces this stage with a locally built JAR (docker build --build-context spsh-providers=<dir>).
+FROM scratch AS spsh-providers
+ARG PROVIDERS_VERSION=1.9.0
+ARG PROVIDERS_SHA256=0000000000000000000000000000000000000000000000000000000000000000
+ADD --checksum=sha256:${PROVIDERS_SHA256} \
+    https://github.com/dbildungsplattform/dbildungs-iam-keycloak-providers/releases/download/v${PROVIDERS_VERSION}/keycloak-providers-${PROVIDERS_VERSION}.jar \
+    /keycloak-providers.jar
+
 # Keycloak base image with dbildungs-iam-keycloak extensions
 FROM quay.io/keycloak/keycloak:26.8.2-3 AS base
 
 # Copy dbildungs-iam-keycloak specific extensions (providers, themes, etc.)
 COPY src/providers/ /opt/keycloak/providers/
+COPY --from=spsh-providers --chmod=644 /keycloak-providers.jar /opt/keycloak/providers/keycloak-providers.jar
 COPY src/themes/ /opt/keycloak/themes/
 
 #  Build Stage
